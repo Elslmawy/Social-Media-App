@@ -18,16 +18,57 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+const PASSWORD_REQUIREMENTS_MSG =
+  'Password must be at least 8 characters with uppercase, lowercase, number, and special character (#?!@$%^&*-).';
+
+/**
+ * Sanitize raw backend validation messages (such as Joi pattern errors)
+ * so user input (like passwords) and raw regex patterns are never exposed in the UI.
+ */
+function sanitizeErrorMessage(message) {
+  if (typeof message !== 'string') return 'Something went wrong';
+  const trimmed = message.trim();
+  if (!trimmed) return 'Something went wrong';
+
+  const isPatternError = /fails to match the required pattern/i.test(trimmed);
+
+  if (isPatternError) {
+    if (/\b(password|newPassword|rePassword|confirmPassword)\b/i.test(trimmed)) {
+      return PASSWORD_REQUIREMENTS_MSG;
+    }
+    if (/\busername\b/i.test(trimmed)) {
+      return 'Username must be 3-20 characters: letters, numbers, or underscore only.';
+    }
+    if (/\bemail\b/i.test(trimmed)) {
+      return 'Enter a valid email like name@example.com';
+    }
+  }
+
+  if (/\brePassword\b.*\[ref:password\]/i.test(trimmed)) {
+    return 'Passwords do not match.';
+  }
+
+  // Strip raw `with value "..."` and regex pattern details from any other Joi errors
+  return trimmed
+    .replace(/\s+with value\s+"(?:\\.|[^"\\])*"/gi, '')
+    .replace(/fails to match the required pattern(?:\s*:\s*\/.*\/[gimsuy]*)?/gi, 'has an invalid format')
+    .replace(/^"([a-zA-Z0-9_]+)"\s+/, '$1 ');
+}
+
 export function getErrorMessage(error) {
   if (!error) return 'An unexpected error occurred.';
   const data = error.response?.data;
-  if (data?.message) return data.message;
+  if (data?.message) return sanitizeErrorMessage(data.message);
   if (data?.errors) {
-    if (Array.isArray(data.errors)) return data.errors.join(', ');
-    if (typeof data.errors === 'string') return data.errors;
-    if (typeof data.errors === 'object') return Object.values(data.errors).join(', ');
+    if (Array.isArray(data.errors)) {
+      return data.errors.map(sanitizeErrorMessage).join(', ');
+    }
+    if (typeof data.errors === 'string') return sanitizeErrorMessage(data.errors);
+    if (typeof data.errors === 'object') {
+      return Object.values(data.errors).map(sanitizeErrorMessage).join(', ');
+    }
   }
-  return error.message || 'Something went wrong';
+  return sanitizeErrorMessage(error.message || 'Something went wrong');
 }
 
 /* Auth & Users */
