@@ -182,6 +182,6 @@ route-posts/
 
 ---
 
-- Live Application: [https://elslmawy.github.io/Social-Media-App/#/auth](https://elslmawy.github.io/Social-Media-App/#/auth)
+- Live Application: [[https://elslmawy.github.io/Social-Media-App/#/auth](https://elslmawy.github.io/Social-Media-App/#/auth)](https://social-media-h8k28loyo-salmawi.vercel.app)
 
 ---
