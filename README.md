@@ -183,6 +183,6 @@ route-posts/
 ---
 - Live Application:
   - [GitHub Pages](https://elslmawy.github.io/Social-Media-App/#/auth)
-  - [Vercel](https://social-media-h8k28loyo-salmawi.vercel.app)
+  - [Vercel](https://social-media-app-v8mj-lrrfqxa8f-salmawi.vercel.app)
 
 ---
